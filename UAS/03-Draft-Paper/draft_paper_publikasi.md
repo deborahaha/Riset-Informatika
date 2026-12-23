@@ -2,7 +2,7 @@
 
 **Deborah Christian Lewi**  
 Program Studi Informatika, UPN "Veteran" Jawa Timur  
-NPM: 23081010050 | Email: `[lengkapi email aktif resmi]`
+NPM: 23081010050 | Email: 23081010050@student.upnjatim.ac.id
 
 ## Abstrak
 
@@ -85,7 +85,7 @@ Setiap URL melalui *multi-pass* `html.unescape` (hingga 3×), konversi huruf kec
 
 *Catatan: Tanda bintang (`*`) menandakan **21 fitur `LOG_COLS`** yang ditransformasi menggunakan `log1p(max(x, 0))` sebelum `RobustScaler` khusus untuk model berbasis SVM. Pencocokan kata kunci autentikasi (`auth_kw_count`, 28 pola seperti `login`, `signin`, `verify`, `secure`, `account`, `password`, `webscr`, `billing`, `token`, `invoice`) dan nama merek di *subdomain*/*path* (`brand_in_sub_or_path`, 26 merek seperti `paypal`, `apple`, `microsoft`, `netflix`, `amazon`, `google`, `dhl`, `fedex`) menggunakan batas kata `(?<![a-z])...(?![a-z])` untuk menekan *false match* seperti `author_freedom` atau `pineapple`. Daftar pemendek URL (`is_url_shortener`) mencakup 19 domain (mis. `bit.ly`, `tinyurl.com`, `t.co`, `s.id`).*
 
-Untuk keperluan unggahan aman repositori GitHub, dataset fitur yang diarsipkan (`phishing_features_cleaned.csv.gz`, 9,24 MB) hanya memuat 34 fitur numerik dan label biner tanpa menyimpan string URL *phishing* aktif.
+Untuk keamanan pada repositori github, dataset fitur yang diarsipkan (`phishing_features_cleaned.csv.gz`) hanya memuat 34 fitur numerik dan label biner tanpa menyimpan string URL *phishing* aktif.
 
 ### C. Skema Evaluasi Anti-*Domain Leakage*, Arsitektur Model, dan Hiperparameter
 
