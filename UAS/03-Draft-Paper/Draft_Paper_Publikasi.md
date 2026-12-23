@@ -1,8 +1,8 @@
 # Audit Integritas Data dan Evaluasi Anti-Domain Leakage (eTLD+1) pada Deteksi URL Phishing Berbasis Fitur Leksikal dan TF-IDF Karakter
 
 **Deborah Christian Lewi**  
-Program Studi Informatika, [Nama Universitas / Instansi]  
-NPM: 23081010050 | Email: [email@domain.ac.id]
+Program Studi Informatika, UPN "Veteran" Jawa Timur 
+NPM: 23081010050 | Email: 23081010169
 
 ---
 
