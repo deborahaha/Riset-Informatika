@@ -7,7 +7,7 @@ NPM: 23081010050 | Email: 23081010169
 ---
 
 ## Abstrak
-Deteksi URL *phishing* tanpa membuka konten halaman web (*zero-fetch*) menawarkan kecepatan tinggi dan meminimalkan risiko paparan *malware* saat pemeriksaan tautan. Namun, evaluasi pembelajaran mesin pada dataset URL publik kerap terganggu oleh dua masalah metodologis: anomali label pada dataset *crowdsourced* dan *domain leakage* akibat pembagian data acak (*Random Split*). Penelitian ini melakukan audit integritas pada *Malicious URLs Dataset* (`malicious_phish.csv`, 651.191 baris mentah) dan membandingkan skema validasi silang 5-*fold* *StratifiedKFold* (*Random Split*) terhadap *StratifiedGroupKFold* berbasis *eTLD+1* (*Group Split*) pada lima konfigurasi model: *Linear SVM*, *Random Forest*, *XGBoost*, *TF-IDF Char Only*, dan model hibrida *SVM + TF-IDF Char*. Hasil audit mengidentifikasi 96.005 baris anomali (14,74%) pada segmen indeks akhir (`>= 555.186`), menghasilkan 422.734 URL bersih (379.400 *benign* / 89,75% dan 43.334 *phishing* / 10,25%). Pada evaluasi *Group Split*, seluruh model mengalami penurunan PR-AUC dibandingkan *Random Split* sebesar `0,022` hingga `0,073`, membuktikan adanya inflasi skor akibat *domain leakage*. Model hibrida **SVM + TF-IDF Char** meraih performa terbaik dengan rata-rata PR-AUC `0,879` (`0,8791`), F1 Tuned `0,778` (`0,7784`), dan *False Positive Rate* (FPR) `1,89%` *[lengkapi nilai ± SD dan ROC-AUC eksak dari hasil_eksperimen_summary.csv]*. Meski demikian, analisis latensi mengungkap *trade-off* signifikan: inferensi *Model-Only* SVM + TF-IDF Char hanya `0,25 ms / 1.000 URL`, sedangkan latensi *End-to-End* dari URL mentah mencapai `171,35 ms / 1.000 URL`—lebih lambat dibandingkan XGBoost (`64,01 ms / 1.000 URL`).
+Evaluasi deteksi URL *phishing* berbasis pembelajaran mesin pada dataset publik kerap rentan terhadap kebocoran domain (*domain leakage*) ketika URL dari domain terdaftar (*eTLD+1*) yang sama tersebar di data latih dan data uji. Penelitian ini melakukan audit integritas data secara menyeluruh terhadap *Malicious URLs Dataset* (`malicious_phish.csv`, 651.191 baris) tanpa mengakses konten web aktif (*zero-fetch*), serta membandingkan evaluasi *Random Split* (5-*fold* `StratifiedKFold`) terhadap evaluasi anti-kebocoran *Group Split* berbasis `eTLD+1` (5-*fold* `StratifiedGroupKFold`). Audit menemukan 96.005 baris anomali (14,74%) pada indeks `>= 555.186` dengan indikasi kuat label *benign* dan *phishing* tertukar serta karakter rusak. Setelah pembersihan dan kanonisasi URL, diperoleh 422.734 URL bersih (379.400 *benign* / 89,75% vs 43.334 *phishing* / 10,25%; rasio ketimpangan 8,76:1). Lima konfigurasi model dievaluasi: *Linear SVM*, *Random Forest*, *XGBoost*, *TF-IDF Char Only*, dan model hibrida *SVM + TF-IDF Char*. Penutupan *domain leakage* menyebabkan penurunan rata-rata PR-AUC sebesar 0,0219 hingga 0,0732 (serta F1 Tuned sebesar 0,0089 hingga 0,0803) dibandingkan *Random Split*, sekaligus mengungkap lonjakan simpangan baku PR-AUC sebesar 6,7× hingga 18,6× akibat pergeseran distribusi kelas lintas grup domain. Model hibrida **SVM + TF-IDF Char** meraih performa terbaik pada *Group Split* dengan rata-rata 5-*fold* PR-AUC `0,8791 ± 0,0107`, ROC-AUC `0,9775 ± 0,0032`, F1 Tuned `0,7784 ± 0,0167`, Precision `0,7829`, dan Recall `0,7790` (pada *Fold 1 Group Split*: Accuracy `94,52%`, FPR `1,89%`, FNR `29,49%`). Meskipun latensi *Model-Only* sangat rendah (`0,25 ms / 1.000 URL`), pengukuran *End-to-End* dari URL mentah menunjukkan *overhead* prapemrosesan menaikkan latensinya menjadi `171,35 ms / 1.000 URL`, atau 2,68× lebih lambat dibandingkan *XGBoost* (`64,01 ms / 1.000 URL`).
 
 **Kata Kunci:** *phishing URL detection*, *domain leakage*, *eTLD+1*, *StratifiedGroupKFold*, *TF-IDF character n-gram*, *lexical features*.
 
@@ -21,7 +21,11 @@ Meskipun banyak studi melaporkan kinerja tinggi pada dataset URL publik, validit
 Penelitian ini menjawab tiga pertanyaan: (1) bagaimana integritas label pada `malicious_phish.csv` secara kuantitatif, (2) seberapa besar dampak *domain leakage* pada lima model klasifikasi ketika dievaluasi dengan *Group Split eTLD+1*, dan (3) bagaimana *trade-off* antara akurasi deteksi serta latensi *Model-Only* vs *End-to-End*.
 
 ## II. Tinjauan Pustaka & Posisi Penelitian
-*[Ringkas 4–6 artikel ilmiah terverifikasi dengan DOI aktif mengenai: (a) deteksi URL phishing berbasis fitur leksikal & tree/SVM, (b) representasi character n-gram / TF-IDF URL, dan (c) isu data leakage serta ketidaksesuaian distribusi pada benchmark keamanan siber. Pastikan setiap klaim angka atau kesimpulan literatur merujuk pada dokumen asli yang telah dibaca.]*
+Penelitian deteksi URL *phishing* berbasis fitur leksikal dan pembelajaran mesin telah banyak mengeksplorasi dataset publik, termasuk *Malicious URLs Dataset* [1]. Rahmawati et al. [5] menguji fitur leksikal yang diperkaya pada dataset Kaggle yang sama menggunakan *stratified 5-fold cross-validation* dan pelaporan PR-AUC, dengan akurasi mencapai 95,47% (*Random Forest*), 97,86% (*XGBoost*), dan 98,59% (*CNN-LSTM*). Alharbi, Bayousef, dan Almisbahi [6] merancang 40 fitur rekayasa URL dengan *XGBoost* pada gabungan data Kaggle dan Mendeley (56.369 URL *phishing* dan 39.367 *legitimate*), meraih akurasi 98% dengan waktu komputasi rata-rata $1{,}6977 \times 10^{-6}$ detik/URL (respons *online* 0,026225 detik/URL), namun belum menggabungkannya dengan representasi karakter TF-IDF. Di sisi domain baru dan terparkir, Duarte et al. [9] menerapkan *LightGBM* pada 211.659 URL berbasis pemantauan SSL dengan *10-fold CV* pada data seimbang (*recall* 96,02%, akurasi 97,28%), yang berbeda dari skenario *zero-fetch* berdistribusi timpang.
+
+Untuk menangkap pola *obfuscation* dan variasi morfologi string URL di luar fitur tabulasi manual, beberapa studi memanfaatkan representasi *character n-gram*. Gabriel, Sari, dan Junaidi [7] menggabungkan TF-IDF *character n-gram* dan *Complement Naive Bayes* pada URL dari Kaggle dan GitHub disertai validasi, normalisasi, dan deduplikasi. Sementara itu, Krisanti dan Umam [8] membandingkan *TinyBERT* (akurasi 0,9925; *recall* 0,9512; F1 0,9387) terhadap *SVM char n-gram*, *Random Forest* leksikal, dan *Char-CNN* pada subset 49.750 URL terbinarisasi menggunakan pembagian *stratified* 70–15–15% dan evaluasi ROC/PR.
+
+Dari sisi metodologi evaluasi, He dan Garcia [3] serta Saito dan Rehmsmeier [12] menegaskan bahwa metrik *Accuracy* dan kurva ROC dapat menyamarkan kelemahan deteksi kelas minoritas pada distribusi tidak seimbang, sehingga **PR-AUC** (*Precision–Recall*) lebih informatif. Lebih lanjut, Kapoor dan Narayanan [4] menyoroti bahwa *data leakage*—termasuk kebocoran unit observasi yang berelasi lintas partisi latih dan uji—secara sistematis menggelembungkan metrik performa dan mengganggu reproduksibilitas penelitian pembelajaran mesin. Berbeda dari studi [5]–[9] yang umumnya mengandalkan pembagian acak/*stratified* tanpa audit blok indeks data, penelitian ini memosisikan kontribusinya melalui tiga pilar dalam satu protokol *zero-fetch* yang dapat direproduksi: (1) audit integritas blok indeks `malicious_phish.csv` sebelum pelatihan, (2) kuantifikasi *domain leakage gap* lewat evaluasi berpasangan 5-*fold* `StratifiedKFold` vs `StratifiedGroupKFold` berbasis `eTLD+1` pada lima model (*Linear SVM*, *Random Forest* [2], *XGBoost* [10], *TF-IDF Char Only*, dan hibrida *SVM + TF-IDF Char*, diimplementasikan dengan *Scikit-learn* [11]), serta (3) audit latensi setara (*Model-Only* vs *End-to-End*) dan *error analysis* berbasis URL ter-*defang*.
 
 Dibandingkan pendekatan terdahulu yang cenderung langsung melatih model pada *random split*, penelitian ini menggabungkan audit segmen blok dataset, pembersihan dan kanonisasi URL tanpa koneksi jaringan, evaluasi 5-*fold* *StratifiedGroupKFold* berbasis `eTLD+1`, perbandingan lima model lintas paradigma fitur, serta pemisahan pengukuran latensi *Model-Only* dan *End-to-End*.
 
@@ -42,60 +46,68 @@ Lima konfigurasi model dievaluasi: **Linear SVM**, **Random Forest**, **XGBoost*
 Metrik utama adalah **PR-AUC** karena ketidakseimbangan kelas, didukung oleh **ROC-AUC**, **F1 Tuned**, **FPR/FNR**, dan *error analysis* menggunakan URL ter-*defang*. Penyetelan *threshold* F1 dilakukan secara internal pada validasi tiap *fold* tanpa menyentuh data uji; skala *margin* `decision_function` (SVM) dan probabilitas `predict_proba` (pohon) dicatat secara terpisah. Latensi diukur dalam milidetik per 1.000 URL untuk skenario **Model-Only** dan **End-to-End**.
 
 ## IV. Hasil dan Pembahasan
-### A. Dampak *Domain Leakage* (Random Split vs Group Split)
-Tabel I merangkum rata-rata metrik 5-*fold* untuk kelima model. Seluruh model mengalami penurunan performa ketika domain yang sama dipisahkan dari data latih dan data uji.
 
-**Tabel I. Perbandingan PR-AUC dan F1 Tuned (5-Fold CV, Mean)**
+### A. Perbandingan Performa 5-Fold: *Random Split* vs *Group Split* (`eTLD+1`)
+Tabel I menyajikan perbandingan rata-rata dan simpangan baku (Mean ± SD) lintas 5-*fold* antara evaluasi *Random Split* (`StratifiedKFold`) dan evaluasi anti-kebocoran *Group Split* (`StratifiedGroupKFold` berbasis `eTLD+1`), disertai selisih penurunan akibat penutupan *domain leakage* ($\Delta = \text{Group} - \text{Random}$).
 
-| Model | Random PR-AUC | Group PR-AUC | Selisih PR-AUC | Random F1 Tuned | Group F1 Tuned | Selisih F1 | Group ROC-AUC |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Linear SVM** | 0,618 | 0,596 | −0,022 (−3,6%) | 0,546 | 0,537 | −0,009 | [ISI] |
-| **Random Forest** | 0,771 | 0,698 | −0,073 (−9,5%) | 0,664 | 0,614 | −0,050 | [ISI] |
-| **XGBoost** | 0,807 | 0,739 | −0,068 (−8,4%) | 0,704 | 0,633 | −0,071 | [ISI] |
-| **TF-IDF Char Only** | 0,923 | 0,850 | −0,073 (−7,9%) | 0,835 | 0,754 | −0,081 | [ISI] |
-| **SVM + TF-IDF Char** | **0,932** | **0,879** | **−0,053 (−5,7%)** | **0,843** | **0,778** | **−0,065** | [ISI] |
+**Tabel I.** Perbandingan Kinerja 5-*Fold Cross-Validation* pada Kelas *Phishing* (`1`)
 
-*[Tambahkan kolom ± SD untuk tiap metrik serta nilai ROC-AUC, Precision, dan Recall persis dari `hasil_eksperimen_summary.csv`. Nilai tepat ringkasan SVM + TF-IDF Char pada Group Split: PR-AUC `0,8791`, F1 Tuned `0,7784`, FPR `1,89%`.]*
+| Model | Random PR-AUC (± SD) | Group PR-AUC (± SD) | Selisih PR-AUC ($\Delta$) | Random F1 Tuned (± SD) | Group F1 Tuned (± SD) | Selisih F1 ($\Delta$) | Group ROC-AUC (± SD) | Group Precision / Recall (Mean) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Linear SVM | 0,6182 ± 0,0041 | 0,5963 ± 0,0764 | −0,0219 | 0,5463 ± 0,0033 | 0,5374 ± 0,0352 | −0,0089 | 0,9008 ± 0,0206 | 0,4355 / 0,7164 |
+| Random Forest | 0,7710 ± 0,0017 | 0,6978 ± 0,0114 | −0,0732 | 0,6644 ± 0,0015 | 0,6138 ± 0,0064 | −0,0506 | 0,9322 ± 0,0165 | 0,6316 / 0,6018 |
+| XGBoost | 0,8075 ± 0,0026 | 0,7390 ± 0,0251 | −0,0685 | 0,7041 ± 0,0044 | 0,6334 ± 0,0346 | −0,0707 | 0,9400 ± 0,0145 | 0,7025 / 0,5991 |
+| TF-IDF Char Only | 0,9226 ± 0,0016 | 0,8503 ± 0,0151 | −0,0723 | 0,8347 ± 0,0022 | 0,7544 ± 0,0171 | −0,0803 | 0,9689 ± 0,0075 | 0,7910 / 0,7255 |
+| **SVM + TF-IDF Char** | **0,9318 ± 0,0015** | **0,8791 ± 0,0107** | **−0,0527** | **0,8431 ± 0,0023** | **0,7784 ± 0,0167** | **−0,0647** | **0,9775 ± 0,0032** | **0,7829 / 0,7790** |
 
-![Perbandingan Metrik Random vs Group Split](perbandingan_metrik.png)
+*Catatan: Nilai `± SD` untuk kolom Precision dan Recall (serta ROC-AUC Random Split: Linear SVM `0,9095 ± 0,0007`; Random Forest `0,9561 ± 0,0003`; XGBoost `0,9622 ± 0,0002`; TF-IDF Char Only `0,9876 ± 0,0004`; SVM + TF-IDF Char `0,9891 ± 0,0004`) dapat disalin langsung dari `hasil_eksperimen_summary.csv` bila ingin disajikan penuh.*
 
-Tiga temuan penting muncul dari grafik perbandingan di atas:
-1. **Bukti konsisten *domain leakage*:** Seluruh model terinflasi di *Random Split* (`+0,022` hingga `+0,073` pada PR-AUC dan `+0,009` hingga `+0,081` pada F1 Tuned), dan *error bar* (Mean ± 1 SD) tampak jauh lebih lebar pada *Group Split*—mengindikasikan varians lintas domain baru yang sebelumnya tersamarkan.
-2. **Keunggulan fitur karakter dan hibrida:** Penambahan *n-gram* karakter mengangkat PR-AUC *Group Split* secara tajam dibanding fitur tabular saja (**Linear SVM** `0,596` → **SVM + TF-IDF Char** `0,879`). Integrasi 34 fitur struktural di atas TF-IDF karakter menambah PR-AUC sebesar `+0,029` dibanding **TF-IDF Char Only** (`0,850`).
-3. **Keseimbangan deteksi:** Pada model terbaik, kurva ROC, PR, serta matriks konfusi menunjukkan kemampuan pemisahan kelas yang kuat dengan tingkat salah alarm rendah (FPR `1,89%`).
+Empat temuan utama muncul dari Tabel I:
+1. **Dampak *Domain Leakage*:** Pada *Random Split*, rata-rata 77,82% baris uji berbagi `eTLD+1` dengan data latih (rata-rata 13.164 *registered domain* tumpang tindih). Ketika kebocoran ini ditutup melalui *Group Split*, seluruh model mengalami penurunan PR-AUC (`−0,0219` hingga `−0,0732`) dan F1 Tuned (`−0,0089` hingga `−0,0803`), sekaligus menunjukkan penurunan ROC-AUC sebesar `−0,0087` hingga `−0,0239`.
+2. **Ketidakstabilan Lintas Grup Domain (Anomali Fold 5):** Simpangan baku PR-AUC pada *Group Split* melonjak **6,7×** (*Random Forest*), **7,1×** (*SVM + TF-IDF Char*), **9,4×** (*TF-IDF Char Only*), **9,7×** (*XGBoost*), hingga **18,6×** (*Linear SVM*) dibandingkan *Random Split*. Lonjakan ini terutama dipicu oleh **Fold 5** yang membengkak menjadi 126.778 baris (29,99% dataset) dengan rasio *phishing* anjlok ke 6,75% (dibandingkan 13,01% pada Fold 1 dan 10,49%–12,04% pada Fold 2–4), akibat dominasi domain *benign* bervolume besar (`wikipedia.org` 12.876 URL, `youtube.com` 8.626, `facebook.com` 8.304, `blogspot.com` 7.450) serta konfigurasi bawaan `tldextract` (`include_psl_private_domains=False`).
+3. **Ablasi Fitur Leksikal & TF-IDF Karakter:** Pada *Group Split*, penambahan 34 fitur leksikal di atas *TF-IDF Char Only* (**SVM + TF-IDF Char** vs **TF-IDF Char Only**) memberikan kenaikan konsisten sebesar **+0,0288 PR-AUC**, **+0,0086 ROC-AUC**, dan **+0,0240 F1 Tuned**. Dibandingkan *XGBoost* (model tabulasi terbaik), model hibrida unggul jauh sebesar **+0,1401 PR-AUC** dan **+0,1450 F1 Tuned**.
+4. **Efek *Threshold Tuning* Internal:** Tanpa penyesuaian ambang batas (*default*), F1 rata-rata *XGBoost* pada *Group Split* (`0,5553`) justru sedikit tertinggal dari *Random Forest* (`0,5592`) karena `scale_pos_weight` menggeser probabilitas ke arah *recall*. Pencarian *threshold* optimal secara internal pada partisi validasi (*tanpa menyentuh data uji*) menaikkan F1 di semua model: *Linear SVM* (`0,5080 → 0,5374`, `+0,0294`), *Random Forest* (`0,5592 → 0,6138`, `+0,0546`), *XGBoost* (`0,5553 → 0,6334`, `+0,0781`), *TF-IDF Char Only* (`0,6896 → 0,7544`, `+0,0648`), dan *SVM + TF-IDF Char* (`0,7281 → 0,7784`, `+0,0503`).
 
-![Kurva ROC](roc_curve.png)
-![Kurva Precision-Recall](pr_curve.png)
-![Confusion Matrix](confusion_matrix.png)
-![Feature Importance](feature_importance.png)
+**Tabel II.** *Confusion Matrix* dan Metrik Klasifikasi pada *Fold 1 Group Split* ($N = 76.852$: 66.851 *benign*, 10.001 *phishing* / 13,01%)
 
-### B. Trade-off Latensi: Model-Only vs End-to-End
-**Tabel II. Latensi Inferensi Setara pada Group Split (ms / 1.000 URL, Mean)**
+| Model (*Threshold* Fold 1) | TN / FP | FN / TP | Accuracy | Precision | Recall | F1 | FPR | FNR |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Linear SVM (*margin* ≥ 0,523) | 60.810 / 6.041 | 3.579 / 6.422 | 87,48% | 0,5153 | 0,6421 | 0,5718 | 9,04% | 35,79% |
+| Random Forest (*prob* ≥ 0,784) | 64.510 / 2.341 | 4.632 / 5.369 | 90,93% | 0,6964 | 0,5368 | 0,6063 | 3,50% | 46,32% |
+| XGBoost (*prob* ≥ 0,849) | 65.069 / 1.782 | 4.427 / 5.574 | 91,92% | 0,7577 | 0,5573 | 0,6423 | 2,67% | 44,27% |
+| TF-IDF Char Only (*margin* ≥ 0,736) | 65.570 / 1.281 | 3.319 / 6.682 | 94,01% | 0,8391 | 0,6681 | 0,7439 | 1,92% | 33,19% |
+| **SVM + TF-IDF Char (*margin* ≥ 0,6574)** | **65.585 / 1.266** | **2.949 / 7.052** | **94,52%** | **0,8478** | **0,7051** | **0,7699** | **1,89%** | **29,49%** |
 
-| Model | Model-Only (ms/1k) | End-to-End (ms/1k) | Rasio E2E / Model-Only |
-| :--- | :---: | :---: | :---: |
-| **Linear SVM** | 0,11 | 71,63 | 651,2× |
-| **Random Forest** | 10,58 | 74,40 | 7,0× |
-| **XGBoost** | 4,56 | **64,01** | 14,0× |
-| **TF-IDF Char Only** | 0,19 | 108,37 | 570,4× |
-| **SVM + TF-IDF Char** | 0,25 | 171,35 | 685,4× |
+*(Perlu ditegaskan bahwa ambang batas pada varian `LinearSVC` merupakan jarak margin `decision_function`, bukan probabilitas pada rentang $[0, 1]$.)*
 
-![Perbandingan Latensi Model-Only vs End-to-End](latensi_perbandingan.png)
+### B. Evaluasi Latensi: *Model-Only* vs *End-to-End*
+Untuk perbandingan yang setara (*apple-to-apple*), Tabel III membandingkan waktu inferensi *Model-Only* (matriks fitur siap pakai) terhadap *End-to-End* (dimulai dari string URL mentah hingga prediksi pada sampel $n = 20.000$ URL) pada *Group Split*.
 
-Hasil *benchmark* membuktikan bahwa melaporkan waktu **Model-Only** saja dapat menyesatkan keputusan penerapan sistem nyata. Secara *Model-Only*, **SVM + TF-IDF Char** tampak luar biasa cepat (`0,25 ms / 1.000 URL`), tetapi beban ekstraksi 34 fitur leksikal sekaligus transformasi TF-IDF karakter mendorong latensi **End-to-End** menjadi `171,35 ms / 1.000 URL` (**685,4×** lebih lambat dari inferensi matriksnya dan `2,68×` lebih lambat dibanding **XGBoost** yang mencapai `64,01 ms / 1.000 URL`). Hal ini memunculkan pilihan arsitektur berjenjang: **XGBoost** cocok sebagai penyaring cepat tahap awal, sementara **SVM + TF-IDF Char** ideal untuk verifikasi presisi tinggi.
+**Tabel III.** Rata-Rata Latensi Inferensi per 1.000 URL (*Group Split*)
+
+| Model | *Model-Only* (ms / 1k URL) | *End-to-End* (ms / 1k URL) | Rasio *E2E / Model* | Estimasi *Throughput* E2E (URL/detik) |
+| :--- | :---: | :---: | :---: | :---: |
+| Linear SVM | 0,11 | 71,63 | 651,2× | ~13.961 |
+| Random Forest | 10,58 | 74,40 | 7,0× | ~13.441 |
+| **XGBoost** | 4,56 | **64,01** | 14,0× | **~15.623** |
+| TF-IDF Char Only | 0,19 | 108,37 | 570,4× | ~9.228 |
+| SVM + TF-IDF Char | 0,25 | 171,35 | 685,4× | ~5.836 |
+
+Hampir seluruh beban waktu eksekusi pada model linear/TF-IDF (`99,82%–99,85%`) berasal dari kanonisasi string, *parsing* `eTLD+1`, ekstraksi 34 fitur, dan transformasi TF-IDF. Menambahkan 34 fitur leksikal ke *TF-IDF Char Only* menambah latensi *End-to-End* sebesar `+62,98 ms/1k` (`+58,1%`), menjadikan **SVM + TF-IDF Char** `2,68×` lebih lambat dibanding **XGBoost** (*End-to-End*). Selain itu, pengukuran tunggal (*single-run*) tanpa *warm-up* memicu fluktuasi *cold cache* PSL/CPU yang terlihat jelas pada log *Random Split* (mis. *TF-IDF Char Only* berfluktuasi `96,12–170,78 ms/1k` dan *SVM + TF-IDF Char* `151,25–246,59 ms/1k`), sehingga menjelaskan mengapa rata-rata *End-to-End* *XGBoost* (`64,01 ms`) tampak sedikit lebih cepat daripada *Linear SVM* (`71,63 ms`). Dalam implementasi praktis, **XGBoost** ideal sebagai penyaring tahap awal ber-*throughput* tinggi, sedangkan **SVM + TF-IDF Char** cocok sebagai pengklasifikasi utama/lapisan kedua berpresisi tinggi.
 
 ### C. Analisis Kesalahan (*Error Analysis*) & Keterbatasan
-*[Isi dengan 3–5 contoh FP dan FN ter-defang paling ekstrem dari output notebook `eksperimen_phishing_url.ipynb`. Bahas pola dominan, seperti: (a) FN berupa bare domain tanpa path/query/kata kunci autentikasi yang menjadi batas alamiah fitur leksikal murni, dan (b) FP berupa URL resmi bank/layanan yang mengandung kata kunci sensitif.]*
+Pada *Fold 1 Group Split*, model terbaik **SVM + TF-IDF Char** (*margin* $\ge 0{,}6574$) menghasilkan **1.266 *False Positive* (FP)** dan **2.949 *False Negative* (FN)**:
+* **Pola *False Negative* (1.269 / 2.949 atau 43,0% berupa *bare domain*):** Hampir separuh URL *phishing* yang lolos tidak memiliki *path* maupun *query* (`path_length = 0`, `query_length = 0`), memperlihatkan batas alamiah deteksi leksikal murni ketika sinyal konteks halaman (HTML/DOM, DNS, WHOIS, sertifikat SSL) tidak tersedia. Di sisi lain, terdapat pula URL *phishing* ber-*path* panjang acak yang tetap lolos sebagai *benign*—contoh terkonfirmasi dari log *v2 Fold 1* adalah `naylorantiques[.]com/...` (`margin = −1,596`). Fenomena ini berkaitan erat dengan bias koleksi dataset (`host_to_url_ratio` rata-rata awal *phishing* `0,695` vs *benign* `0,398` pada statistik deskriptif $n = 422.864$; `path_query_entropy` *phishing* `1,850` vs *benign* `3,455`).
+* **Pola *False Positive* (hanya 23 / 1.266 atau 1,8% memuat `auth_kw`/`brand_kw`):** Mayoritas FP (**98,2%**) justru **tidak** dipicu oleh kata kunci autentikasi atau merek, melainkan karakteristik struktural yang menyerupai pola *bare domain* atau subdomain *phishing*. Empat contoh FP *bare domain* terkonfirmasi pada log *v2 Fold 1* meliputi `cswisdom[.]com`, `gothiclolitawigs[.]deviantart[.]com`, `fisherpaykel[.]com`, dan `518fever[.]com`. *(Lengkapi skor margin masing-masing serta contoh ke-5 FP dan 4 contoh FN lainnya langsung dari output Sel 18 notebook `output_phishing_v2`; pastikan tidak tercampur dengan contoh run v1.)*
 
-Beberapa keterbatasan studi ini meliputi:
-* Penggunaan `include_psl_private_domains=False` pada `tldextract` membuat platform *hosting* bersama (seperti subdomain berbeda pada *domain* penyedia layanan gratis) diperlakukan sebagai satu grup `eTLD+1`.
-* Evaluasi masih terbatas pada satu dataset publik tanpa pengujian *cross-dataset* pada umpan URL *phishing* terbaru (*concept drift*).
-* Kinerja *End-to-End* masih menggunakan implementasi Python murni tanpa kompilasi *regex* vektorisasi penuh atau optimalisasi *pipeline* produksi.
+Beberapa keterbatasan utama perlu diperhatikan dalam menginterpretasikan hasil ini:
+1. **Satu dataset publik & skenario *zero-fetch*:** Evaluasi hanya bertumpu pada `malicious_phish.csv` tanpa verifikasi silang terhadap *feed phishing* terbaru maupun fitur aktif jaringan/konten halaman.
+2. **Pengelompokan domain pada layanan *hosting* bersama:** Penggunaan `tldextract` dengan `include_psl_private_domains=False` menyatukan platform multi-pengguna (seperti `blogspot.com`, `000webhostapp.com`, dan `pastehtml.com`) dalam satu grup `reg_domain`, yang turut berkontribusi pada pembengkakan Fold 5.
+3. **Keterbatasan fitur & skrip diagnostik:** Fitur `has_non_std_port` bernilai konstan nol pada data bersih, metrik *feature importance* pada *XGBoost* (*gain*) dan *Random Forest* (*MDI / Gini impurity*) tidak dapat dibandingkan langsung secara besaran angka, serta kode ekstraksi contoh di Sel 18 (`fp_idx[:5]` / `fn_idx[:5]`) mengambil lima indeks pertama dataset alih-alih kesalahan dengan skor paling ekstrem.
+4. **Uji demo kualitatif:** Uji fungsi `prediksi_url_aman` menggunakan model *Fold 1* bersifat ilustratif karena domain populer dalam daftar uji berpotensi telah berada pada data latih *Fold 1*.
 
-## V. Kesimpulan dan Saran
-Audit integritas berhasil mengungkap dan memisahkan 96.005 baris anomali pada `malicious_phish.csv`, menghasilkan 422.734 URL bersih untuk evaluasi biner bebas *web fetching*. Skema validasi 5-*fold* *StratifiedGroupKFold* berbasis `eTLD+1` membuktikan adanya *domain leakage* yang menggelembungkan PR-AUC sebesar `0,022` hingga `0,073` pada evaluasi acak. Model **SVM + TF-IDF Char** meraih performa generalisasi terbaik (**PR-AUC `0,879`**, **F1 Tuned `0,778`**, **FPR `1,89%`**), sementara **XGBoost** unggul pada kecepatan **End-to-End** (`64,01 ms / 1.000 URL`).
-
-Pengembangan lanjutan diarahkan pada: (1) uji sensitivitas `include_psl_private_domains=True`, (2) optimasi pra-pemrosesan dan ekstraksi fitur untuk memangkas *overhead* *End-to-End* model hibrida, serta (3) validasi lintas-dataset eksternal menggunakan umpan URL terkini.
+## V. Kesimpulan
+Audit integritas data pada `malicious_phish.csv` membuktikan pentingnya pemeriksaan blok indeks sebelum pemodelan, dengan ditemukannya 96.005 baris anomali (14,74%) pada indeks `>= 555.186` yang menyisakan 422.734 URL bersih (89,75% *benign*, 10,25% *phishing*). Penutupan *domain leakage* melalui 5-*fold* `StratifiedGroupKFold` berbasis `eTLD+1` menurunkan skor seluruh model (PR-AUC `−0,0219` hingga `−0,0732`; F1 Tuned `−0,0089` hingga `−0,0803`) serta menyingkap variabilitas performa lintas grup domain sebesar 6,7×–18,6× lebih tinggi dibanding *Random Split*. Model hibrida **SVM + TF-IDF Char** mencapai performa deteksi tertinggi (`PR-AUC 0,8791 ± 0,0107`, `ROC-AUC 0,9775 ± 0,0032`, `F1 Tuned 0,7784 ± 0,0167`, dan FPR `1,89%` pada *Fold 1*), melampaui *XGBoost* (`+0,1401` PR-AUC) maupun *TF-IDF Char Only* (`+0,0288` PR-AUC), namun memiliki latensi *End-to-End* `2,68×` lebih lambat daripada *XGBoost* (`171,35` vs `64,01 ms / 1.000 URL`). Pengembangan lanjutan disarankan menguji `include_psl_private_domains=True`, mengoptimalkan *caching* TF-IDF dan pengukuran latensi berbasis *warm-up/median*, menyortir *error analysis* berdasarkan skor paling ekstrem, serta menambahkan validasi lintas dataset eksternal.
 
 ## Daftar Pustaka
 [1] M. Siddhartha, *Malicious URLs Dataset*, Kaggle, 2021. [Online]. Available: https://www.kaggle.com/datasets/sid321axn/malicious-urls-dataset
