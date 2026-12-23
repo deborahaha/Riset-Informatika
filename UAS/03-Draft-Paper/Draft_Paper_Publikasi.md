@@ -98,7 +98,15 @@ Audit integritas berhasil mengungkap dan memisahkan 96.005 baris anomali pada `m
 Pengembangan lanjutan diarahkan pada: (1) uji sensitivitas `include_psl_private_domains=True`, (2) optimasi pra-pemrosesan dan ekstraksi fitur untuk memangkas *overhead* *End-to-End* model hibrida, serta (3) validasi lintas-dataset eksternal menggunakan umpan URL terkini.
 
 ## Daftar Pustaka
-[1] M. Siddhartha, *Malicious URLs Dataset*, Kaggle, 2021. [Online]. Available: https://www.kaggle.com/datasets/sid321axn/malicious-urls-dataset  
-[2] *[Lengkapi dengan artikel jurnal terverifikasi mengenai deteksi URL phishing berbasis fitur leksikal/ML + DOI aktif]*  
-[3] *[Lengkapi dengan artikel jurnal terverifikasi mengenai character n-gram / TF-IDF URL phishing + DOI aktif]*  
-[4] *[Lengkapi dengan artikel jurnal terverifikasi mengenai data/domain leakage atau metodologi evaluasi keamanan siber + DOI aktif]*
+[1] M. Siddhartha, *Malicious URLs Dataset*, Kaggle, 2021. [Online]. Available: https://www.kaggle.com/datasets/sid321axn/malicious-urls-dataset
+[2] L. Breiman, "Random Forests," *Machine Learning*, vol. 45, no. 1, pp. 5–32, 2001, doi: 10.1023/A:1010933404324.
+[3] H. He and E. A. Garcia, "Learning from Imbalanced Data," *IEEE Transactions on Knowledge and Data Engineering*, vol. 21, no. 9, pp. 1263–1284, 2009, doi: 10.1109/TKDE.2008.239.
+[4] S. Kapoor and A. Narayanan, "Leakage and the reproducibility crisis in machine-learning-based science," *Patterns*, vol. 4, no. 9, Art. no. 100804, 2023, doi: 10.1016/j.patter.2023.100804.
+[5] F. Rahmawati, F. A. Rafrastara, W. Ghozi, R. Rakhmat Sani, C. Umam, and A. Alomoush, "A Robust Phishing URL Detection Using Enhanced Lexical Features and Comparative Machine Learning Models," *Journal of Applied Informatics and Computing (JAIC)*, vol. 10, no. 5, pp. 4237–4249, Oct. 2026, doi: 10.30871/jaic.v10i5.14070.
+[6] J. Alharbi, M. Bayousef, and H. Almisbahi, "URL-based phishing detection using XGBoost with engineered features," *Indonesian Journal of Electrical Engineering and Computer Science*, vol. 43, no. 3, pp. 908–927, Sept. 2026, doi: 10.11591/ijeecs.v43.i3.pp908-927.
+[7] P. R. E. Gabriel, A. P. Sari, and A. Junaidi, "Phishing URL Detection Using TF-IDF Character N-Gram and Complement Naive Bayes," *bit-Tech*, vol. 9, no. 1, pp. 51–62, Aug. 2026, doi: 10.32877/bt.v9i1.3788.
+[8] H. B. Krisanti and C. Umam, "Comparative Analysis of TinyBERT, SVM, and Char-CNN Models for Phishing URL Detection," *Sistemasi: Jurnal Sistem Informasi*, vol. 15, no. 5, pp. 1721–1730, 2026, doi: 10.32520/stmsi.v15i5.6345.
+[9] J. D. Duarte *et al.*, "Machine Learning for Early Detection of Phishing URLs in Parked Domains: An Approach Applied to a Financial Institution," *IEEE Access*, vol. 13, 2025, doi: 10.1109/ACCESS.2025.3599454.
+[10] T. Chen and C. Guestrin, "XGBoost: A Scalable Tree Boosting System," in *Proc. 22nd ACM SIGKDD Int. Conf. Knowledge Discovery and Data Mining*, 2016, pp. 785–794, doi: 10.1145/2939672.2939785.
+[11] F. Pedregosa *et al.*, "Scikit-learn: Machine Learning in Python," *Journal of Machine Learning Research*, vol. 12, no. 85, pp. 2825–2830, 2011. [Online]. Available: https://jmlr.org/papers/v12/pedregosa11a.html
+[12] T. Saito and M. Rehmsmeier, "The Precision-Recall Plot Is More Informative than the ROC Plot When Evaluating Binary Classifiers on Imbalanced Datasets," *PLOS ONE*, vol. 10, no. 3, Art. no. e0118432, 2015, doi: 10.1371/journal.pone.0118432.
