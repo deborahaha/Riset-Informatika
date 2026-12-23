@@ -1,4 +1,4 @@
-# Riset Informatika: Deteksi URL Phishing Berbasis Fitur Leksikal dan TF-IDF Karakter dengan Evaluasi Anti-Domain Leakage (eTLD+1)
+# Riset Informatika: AUDIT INTEGRITAS DATA DAN EVALUASI ANTI-DOMAIN LEAKAGE (eTLD+1) PADA DETEKSI URL PHISHING BERBASIS FITUR LEKSIKAL DAN TF-IDF KARAKTER
 
 Repositori ini berisi dokumentasi lengkap tugas **UTS**, **UAS**, dan **Belajar Mandiri** mata kuliah Riset Informatika.
 
