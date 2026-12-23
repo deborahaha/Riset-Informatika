@@ -1,24 +1,30 @@
-# Mind Map Riset
+# Research Mind Map
 
 ```mermaid
 mindmap
-  root((Deteksi URL Phishing<br/>Anti-Domain Leakage))
-    Audit & Data
-      malicious_phish.csv (651.191 baris)
-      Buang Blok 4* & 5* (96.005 baris)
-      422.734 URL Bersih (89,75% vs 10,25%)
-      Tanpa Web Fetching
-    Fitur
-      34 Fitur Leksikal & Struktural
-      Parser eTLD+1 Offline (tldextract)
-      TF-IDF Karakter (Model Hibrida)
-    Eksperimen 5-Fold
-      Random Split (Ada Leakage)
-      Group Split eTLD+1 (Anti-Leakage)
-      5 Model: Linear SVM, RF, XGB, TF-IDF, Hybrid
-      Threshold Tuning Internal
-    Evaluasi & Analisis
-      PR-AUC (Metrik Utama) & ROC-AUC
-      F1 Tuned & Confusion Matrix
-      Error Analysis (URL Defang)
+  root((Deteksi URL Phishing Anti-Domain Leakage))
+    Audit dan Data
+      malicious_phish csv 651191 baris
+      Buang Blok 4 dan 5 sejumlah 96005 baris
+      422734 URL bersih benign 89.75 phishing 10.25
+      Tanpa membuka konten web aktif
+    Rekayasa Fitur
+      34 fitur leksikal dan struktural murni
+      Parser eTLD+1 offline tldextract
+      TF-IDF karakter untuk model hibrida
+    Protokol Eksperimen 5-Fold
+      StratifiedKFold Random Split ada leakage
+      StratifiedGroupKFold eTLD+1 anti-leakage
+      Linear SVM Random Forest XGBoost
+      TF-IDF Char Only dan SVM plus TF-IDF Char
+      Threshold tuning internal pada validasi
+    Evaluasi dan Analisis
+      PR-AUC metrik utama dan ROC-AUC
+      F1 Tuned FPR FNR Confusion Matrix
+      Error analysis dengan URL defang
       Latensi Model-Only vs End-to-End
+    Peluang Pengembangan
+      Uji include_psl_private_domains True
+      Optimasi ekstraksi fitur End-to-End
+      Validasi lintas dataset eksternal
+```
